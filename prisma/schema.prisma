@@ -1,0 +1,75 @@
+generator client {
+   provider = "prisma-client-js"
+  output   = "./node_modules/@prisma/client"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model activities {
+  activity_id Int     @id @default(autoincrement())
+  name        String  @db.VarChar(25)
+  details     String  @db.VarChar(255)
+  mosque_id   Int
+  mosques     mosques @relation(fields: [mosque_id], references: [mosque_id], onUpdate: Restrict, map: "activities_ibfk_1")
+
+  @@index([mosque_id], map: "mosque_id")
+}
+
+model mosque_images {
+  image_id   Int      @id @default(autoincrement())
+  image_url  String
+  mosque_id  Int
+
+  mosques    mosques  @relation(fields: [mosque_id], references: [mosque_id], onUpdate: Restrict, map: "mosque_images_ibfk_1")
+
+  @@index([mosque_id], map: "mosque_id")
+}
+
+model mosques {
+  mosque_id     Int             @id @default(autoincrement())
+  name_mosque   String          @db.VarChar(25)
+  address       String          @db.VarChar(25)
+  latitude      Float           @db.Float
+  longitude     Float           @db.Float
+  phone_number  String          @db.VarChar(25)
+  is_historical Boolean
+  activities    activities[]
+  mosque_images mosque_images[] 
+  ratings       ratings[]
+  services      services[]
+}
+
+model ratings {
+  rating_id    Int     @id @default(autoincrement())
+  rating_value Int
+  comment      String  @db.VarChar(255)
+  user_id      Int
+  mosque_id    Int
+  users        users   @relation(fields: [user_id], references: [user_id], onUpdate: Restrict, map: "ratings_ibfk_1")
+  mosques      mosques @relation(fields: [mosque_id], references: [mosque_id], onUpdate: Restrict, map: "ratings_ibfk_2")
+
+  @@index([mosque_id], map: "mosque_id")
+  @@index([user_id], map: "user_id")
+}
+
+model services {
+  service_id   Int     @id @default(autoincrement())
+  service_name String  @db.VarChar(25)
+  description  String  @db.VarChar(255)
+  mosque_id    Int
+  mosques      mosques @relation(fields: [mosque_id], references: [mosque_id], onUpdate: Restrict, map: "services_ibfk_1")
+
+  @@index([mosque_id], map: "mosque_id")
+}
+
+model users {
+  user_id      Int       @id @default(autoincrement())
+  name_user    String    @db.VarChar(25)
+  email        String    @db.VarChar(25)
+  password     String    @db.VarChar(255)
+  phone_number String    @db.VarChar(25)
+  ratings      ratings[]
+}
